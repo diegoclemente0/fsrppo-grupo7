@@ -1,0 +1,45 @@
+diff --git a/fsrppo/signal_processing/ceesmdan.py b/fsrppo/signal_processing/ceesmdan.py
+index 773e296..c0605f7 100644
+--- a/fsrppo/signal_processing/ceesmdan.py
++++ b/fsrppo/signal_processing/ceesmdan.py
+@@ -116,6 +116,7 @@ class CEESMDAN:
+         i = 1
+         L_bar_prev = X.copy()  # L̄_{i-1}
+         imfs = []
++        noise_cache = {}
+         
+         self.logger.info("Starting CEESMDAN decomposition")
+         
+@@ -138,7 +139,11 @@ class CEESMDAN:
+                 else:
+                     # For subsequent IMFs, use (i-1)th IMF of noise
+                     # This requires decomposing noise W_j and taking its (i-1)th component
+-                    noise_imfs, _ = self.esmd.decompose(W[j])
++                    # PERF (grupo 7): cada ruido W_j se descompone una sola vez
++                    # y se reutiliza (antes se re-descomponía en cada IMF).
++                    if j not in noise_cache:
++                        noise_cache[j], _ = self.esmd.decompose(W[j])
++                    noise_imfs = noise_cache[j]
+                     if len(noise_imfs) >= i - 1:
+                         G_i_minus_1_Wj = noise_imfs[i - 2]  # (i-1)th IMF (0-indexed)
+                     else:
+diff --git a/fsrppo/signal_processing/esmd.py b/fsrppo/signal_processing/esmd.py
+index 3960757..9eec042 100644
+--- a/fsrppo/signal_processing/esmd.py
++++ b/fsrppo/signal_processing/esmd.py
+@@ -176,10 +176,11 @@ class ESMD:
+                 d += 1
+             
+             # Extract IMF
+-            if csi_lines:
+-                imf_i = np.mean(csi_lines, axis=0)
+-            else:
+-                imf_i = np.zeros(len(Y))
++            # FIX (grupo 7): tras el tamizado (sifting), la IMF es la señal
++            # tamizada Y (oscilación de alta frecuencia), no la curva media
++            # CSI. Con la versión original el residuo nunca perdía extremos
++            # y el algoritmo siempre llegaba al tope de 20 IMFs.
++            imf_i = Y.copy()
+             
+             imfs.append(imf_i)
+             
