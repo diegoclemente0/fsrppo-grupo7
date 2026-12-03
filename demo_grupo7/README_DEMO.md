@@ -8,13 +8,14 @@ Repositorio base: https://github.com/juandzambrano21/financial-trading-ppo
 ## 1. Instalación (una vez, ~5 min)
 
 ```bash
-git clone https://github.com/juandzambrano21/financial-trading-ppo
-cd financial-trading-ppo
-# copiar aquí la carpeta demo_grupo7/ y data/ de este zip
-git apply demo_grupo7/fixes_grupo7.patch      # 2 correcciones al repo (ver §4)
+git clone https://github.com/diegoclemente0/fsrppo-grupo7
+cd fsrppo-grupo7
 python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install "numpy<2" scipy pandas matplotlib torch gymnasium scikit-learn yfinance tqdm
+pip install -r requirements_demo.txt
 ```
+
+Las 2 correcciones al repo base (ESMD y CEESMDAN) **ya están aplicadas** en este repo: no hay que hacer
+`git apply` del patch (`fixes_grupo7.patch` queda solo como registro del diff).
 
 ## 2. Guion de la demo en vivo (~3 min)
 
@@ -42,7 +43,7 @@ Con internet, se puede usar cualquier acción de Yahoo Finance:
   política Beta, clip 0,2, GAE λ = 1, entropía 0,01).
 - **Métricas (Tabla 2)**: CRR, ARR, AVR, MD, Sharpe (Rf = 2,7855 %), Calmar, Sortino.
 
-## 4. Problemas que encontramos en el repositorio
+## 4. Problemas que encontramos en el repositorio base
 
 1. **ESMD (bug, corregido en el patch)**: la IMF se tomaba como la curva media de
    los splines en lugar de la señal tamizada; el residuo nunca perdía extremos y
@@ -53,7 +54,9 @@ Con internet, se puede usar cualquier acción de Yahoo Finance:
    las transiciones en orden aleatorio y GAE las recorre como si fueran una trayectoria.
 4. **Acción determinista ≠ política entrenada (corregido en el script)**: al evaluar se
    usaba la salida sigmoide p, pero al entrenar se muestrea de Beta(2p+1, 3−2p), cuya media es (2p+1)/4.
-5. El `main.py` del repo no sigue el paper (usa indicadores técnicos, pesos de
+5. **Validación con fuga (corregido en el script)**: el modelo se elegía con datos que también se usaban para
+   entrenar; ahora se entrena con el 80 % inicial y se valida con el 20 % final.
+6. El `main.py` del repo base no sigue el paper (usa indicadores técnicos, pesos de
    portafolio y otra recompensa) y con J = 100 no termina en un tiempo razonable.
 
 ## 5. Nuestros resultados (prueba desde ene-2015, promedio de 3 semillas)
