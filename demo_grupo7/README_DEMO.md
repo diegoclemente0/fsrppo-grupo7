@@ -56,14 +56,38 @@ Con internet, se puede usar cualquier acción de Yahoo Finance:
 5. El `main.py` del repo no sigue el paper (usa indicadores técnicos, pesos de
    portafolio y otra recompensa) y con J = 100 no termina en un tiempo razonable.
 
-## 5. Nuestros resultados (AAPL, prueba ene-2015 → oct-2017, promedio de 3 semillas)
+## 5. Nuestros resultados (prueba desde ene-2015, promedio de 3 semillas)
+
+Todos entrenados con validación sin fuga (80 % inicial del train para entrenar,
+20 % final solo para elegir el mejor modelo), J = 5, 40 iteraciones, 3 semillas.
+
+### AAPL (prueba ene-2015 → oct-2017)
 
 | Estrategia | CRR | Sharpe | Máx. drawdown |
 |---|---|---|---|
-| FSRPPO (con FSR) | +0,1 % | −0,21 | 31,0 % |
-| PPO sin FSR | +9,1 % | 0,02 | 29,0 % |
+| FSRPPO (con FSR) | +7,2 % | −0,02 | 26,5 % |
+| PPO sin FSR | +13,9 % | 0,12 | 29,4 % |
 | Buy & Hold | +51,0 % | 0,57 | 30,4 % |
 | MACD(12,26,9) | +72,8 % | 1,20 | 18,3 % |
+
+### Las 10 acciones (CRR / Sharpe / máx. drawdown)
+
+| Acción | FSRPPO | PPO sin FSR | Buy & Hold | MACD |
+|---|---|---|---|---|
+| AAPL | +7,2 % / −0,02 / 26,5 % | +13,9 % / +0,12 / 29,4 % | +51,0 % / +0,57 / 30,4 % | +72,8 % / +1,20 / 18,3 % |
+| MSFT | +52,7 % / +0,66 / 17,3 % | +38,2 % / +0,58 / 20,7 % | +77,6 % / +0,88 / 16,5 % | +10,0 % / +0,04 / 20,6 % |
+| ATT | +9,7 % / +0,05 / 14,9 % | +9,8 % / +0,05 / 14,0 % | +29,3 % / +0,45 / 15,4 % | +16,0 % / +0,27 / 12,4 % |
+| GE | −10,4 % / −0,51 / 22,0 % | −3,9 % / −0,34 / 21,6 % | +0,4 % / −0,14 / 27,1 % | −4,7 % / −0,32 / 20,9 % |
+| JNJ | +19,6 % / +0,43 / 10,2 % | +14,4 % / +0,24 / 14,0 % | +40,7 % / +0,73 / 12,8 % | +12,0 % / +0,15 / 18,1 % |
+| MOUTAI | +103,3 % / +1,46 / 12,2 % | +143,4 % / +1,39 / 22,8 % | +216,6 % / +1,67 / 33,6 % | +56,6 % / +0,75 / 30,8 % |
+| PG | +16,8 % / +0,28 / 14,9 % | +15,4 % / +0,23 / 14,2 % | +12,3 % / +0,10 / 24,4 % | −1,5 % / −0,36 / 15,2 % |
+| PINGAN | +20,8 % / +0,15 / 35,5 % | +33,5 % / +0,39 / 29,3 % | +6,1 % / −0,02 / 45,3 % | +11,2 % / +0,06 / 42,7 % |
+| WMT | +13,5 % / +0,14 / 18,4 % | +10,9 % / +0,08 / 14,7 % | +8,8 % / +0,01 / 36,4 % | −14,4 % / −0,64 / 32,2 % |
+| XOM | −1,1 % / −0,29 / 14,7 % | −7,0 % / −0,52 / 15,4 % | −2,2 % / −0,19 / 25,1 % | −22,2 % / −0,87 / 27,7 % |
+
+Mejor Sharpe por acción: Buy & Hold 6, FSRPPO 2 (PG, WMT), PPO sin FSR 1 (PINGAN), MACD 1 (AAPL).
+FSRPPO supera a PPO sin FSR en Sharpe en 6 de 10 acciones, y tiene menor
+drawdown que Buy & Hold en 9 de 10.
 
 **No reproducimos las ganancias del paper.** Diferencias con el paper: otro mercado
 y otra acción, J = 5 en CEESMDAN, 40 iteraciones en vez de 200 épocas, 3 semillas en vez de 10.
