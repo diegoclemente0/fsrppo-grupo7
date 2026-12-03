@@ -413,6 +413,26 @@ def cmd_fsr(args):
     print(f"Gráfico guardado en {OUT / 'fsr_ventana.png'}")
 
 
+def pin_cpus(n_cores: int):
+    """Limita el proceso (y los hijos del Pool, que heredan la afinidad) a los
+    primeros `n_cores` núcleos físicos. Supone SMT de 2 hilos con hilos hermanos
+    consecutivos (0-1, 2-3, ...), que es lo habitual en Windows. Solo Windows."""
+    import os
+    if n_cores <= 0 or os.name != "nt" or (os.cpu_count() or 0) < 2 * n_cores:
+        return
+    import ctypes
+    from ctypes import wintypes
+    mask = (1 << (2 * n_cores)) - 1          # 3 núcleos -> 0b111111 (hilos 0-5)
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    # Declarar tipos es imprescindible: por defecto ctypes trunca el HANDLE a
+    # 32 bits y la llamada falla en silencio.
+    k32.GetCurrentProcess.restype = wintypes.HANDLE
+    k32.SetProcessAffinityMask.argtypes = [wintypes.HANDLE, ctypes.c_size_t]
+    k32.SetProcessAffinityMask.restype = wintypes.BOOL
+    if not k32.SetProcessAffinityMask(k32.GetCurrentProcess(), mask):
+        print(f"AVISO: no se pudo fijar la afinidad de CPU (error {ctypes.get_last_error()})")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["fsr", "features", "train", "backtest"])
@@ -427,8 +447,12 @@ def main():
     ap.add_argument("--ppo-epochs", type=int, default=10)
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--seeds", type=int, default=3)
-    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--workers", type=int, default=2,
+                    help="procesos en paralelo para el cálculo FSR")
+    ap.add_argument("--cores", type=int, default=0,
+                    help="núcleos físicos a usar (afinidad de CPU, solo Windows); 0 = sin límite")
     args = ap.parse_args()
+    pin_cpus(args.cores)
     if args.cmd == "fsr":
         cmd_fsr(args)
     elif args.cmd == "features":
