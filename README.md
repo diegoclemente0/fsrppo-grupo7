@@ -31,10 +31,11 @@ paper (indicadores técnicos, pesos de portafolio, otra recompensa), por eso no 
 | Dónde | Qué |
 |---|---|
 | `demo_grupo7/demo_fsrppo.py` | Script con los subcomandos `fsr`, `features`, `train` y `backtest`, fiel al paper |
+| `run_demo.bat` | Corre la demo completa en Windows y Linux (mismo archivo) |
 | `demo_grupo7/README_DEMO.md` | Guion de la demo, detalle del script y resultados |
 | `demo_grupo7/outputs/` | Features FSR, modelos (3 semillas × 2 variantes), logs y resultados de las 10 acciones |
 | `data/` | Precios diarios 2000–2017 de AAPL, MSFT, GE, JNJ, PG, WMT, XOM, AT&T, Moutai y Ping An |
-| `presentacion/` | Presentación del grupo |
+| `presentacion/` | Presentación del grupo (pptx), guion para los 4 integrantes (md y pdf) |
 
 Correcciones al repo base (las 2 primeras ya están aplicadas; diff en `demo_grupo7/fixes_grupo7.patch`):
 
@@ -49,6 +50,17 @@ Correcciones al repo base (las 2 primeras ya están aplicadas; diff en `demo_gru
    elige el mejor modelo con el 20 % final.
 
 ## Cómo correr (desde la raíz del repo)
+
+**Atajo:** un solo archivo para Windows y Linux/Mac que crea el entorno (la primera vez) y corre los 3 pasos.
+El `train` corto respalda y restaura el modelo s0, así que `outputs/` no cambia.
+
+```bash
+run_demo.bat              # Windows (también doble clic)
+bash run_demo.bat         # Linux / Mac
+# opcional: run_demo.bat fsr | train | backtest
+```
+
+O paso a paso:
 
 Funciona en Windows y Linux (probado en Linux con Python 3.12). Se necesita Python 3.11 o 3.12 y
 `numpy<2`.
