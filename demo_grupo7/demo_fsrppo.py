@@ -295,15 +295,20 @@ def cmd_train(args):
     prices = load_prices(args)
     tr0, te0, te1 = split_indices(prices, args.test_start)
     if args.variant == "fsr":
-        feats = compute_features(prices, args.trials, OUT / f"fsr_{tag(args)}.npz")
+        feats = compute_features(prices, args.trials, OUT / f"fsr_{tag(args)}.npz",
+                                 args.workers)
     else:
         feats = raw_features(prices)
     p = prices.values
+    # FIX (validación sin fuga): el 80 % inicial se usa para entrenar y el 20 %
+    # final SOLO para elegir el mejor modelo. Antes el entorno de entrenamiento
+    # llegaba hasta te0-1 e incluía esos mismos datos de validación.
+    val0 = tr0 + int(0.8 * (te0 - tr0))          # primer día de validación
     log = []
     for seed in range(args.seeds):
         np.random.seed(seed); torch.manual_seed(seed)
         agent = make_agent(args.lr, args.ppo_epochs, 64)
-        env = PaperTradingEnv(p, feats, tr0, te0 - 1)
+        env = PaperTradingEnv(p, feats, tr0, val0 - 1)
         best, best_state = -np.inf, None
         for it in range(args.iterations):
             s = env.reset(); done = False
@@ -316,7 +321,7 @@ def cmd_train(args):
                     stats = agent.update(); agent.buffer.clear()
             train_val = env.history[-1]
             # validación: política determinista en el último 20 % del train
-            val_env = PaperTradingEnv(p, feats, tr0 + int(0.8 * (te0 - tr0)), te0 - 1)
+            val_env = PaperTradingEnv(p, feats, val0, te0 - 1)
             val_hist, _ = run_policy(agent, val_env)
             score = metrics(val_hist)["SPR"]
             if score > best:
